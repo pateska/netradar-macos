@@ -1,0 +1,84 @@
+<p align="center"><img src="Icon/icon_1024.png" width="128" alt="NetRadar icon"></p>
+
+# NetRadar
+
+A native macOS dashboard for your home network: it discovers every device, draws the network as a map or a tree, and, on Xiaomi / MiWiFi-based routers (for example the Magenta 5G Box), it talks to the router's local web API to show Wi-Fi bands, 5G signal, traffic and router settings.
+
+The UI is available in **English** and **Hungarian** (*magyar*).
+
+## Features
+
+**Network discovery (any router)**
+- Ping sweep + ARP table + mDNS / NetBIOS / DNS name resolution
+- Manufacturer lookup from the public IEEE OUI list, private (randomized) MAC detection
+- Device type icons with automatic guessing, custom names and types
+- Map, topology tree and sortable list views; CSV export
+- Add your own switches, access points and repeaters and drag devices onto them
+
+**Xiaomi / MiWiFi routers (optional, needs the router admin password)**
+- Which device is on which band (2.4 / 5 / 6 GHz, guest, wired), live per-device traffic
+- 5G / 4G signal (RSRP, RSRQ, SINR, bands, carrier aggregation)
+- Wi-Fi settings with QR codes, and editing with a confirmation step
+- Fixed IPs (DHCP reservations), port forwarding, UPnP, DMZ, QoS
+- Firmware update check, system log download, router restart
+- SMS inbox on the router's SIM, data plan monitoring
+
+**Monitoring**
+- Internet monitor: pings 1.1.1.1 / 8.8.8.8 / the router every 5 s, records outages and latency
+- 5G signal history with cell-change markers (1 hour – 7 days)
+- **Signal finder**: a variometer-style tool for placing the 5G router. It polls the signal and beeps higher and faster at a better spot, hums low at a worse one
+
+## Requirements
+
+- macOS 14 Sonoma or later
+- Swift 5.10+ (Xcode or the Command Line Tools)
+
+## Build
+
+```bash
+./build.sh
+open NetRadar.app
+```
+
+`build.sh` builds a release binary, downloads the IEEE OUI list on first run, and assembles an ad-hoc signed `NetRadar.app`.
+
+On first scan macOS asks for **Local Network** access; it is needed to see MAC addresses.
+
+## Privacy and safety
+
+- Everything runs locally. The app talks only to devices on your LAN, to 1.1.1.1 / 8.8.8.8 for the internet monitor, and to the IEEE website when you update the manufacturer list.
+- The router password is stored in the macOS Keychain; only the router's salted hash is sent to the router.
+- Every action that changes the router (Wi-Fi, fixed IP, port forwarding, UPnP, DMZ, QoS, restart, SMS) asks for confirmation first and explains what will happen.
+- History is stored in `~/Library/Application Support/NetRadar/` and pruned after 30 days.
+
+## Router compatibility
+
+Router features were developed against a Magenta 5G Box (Xiaomi 5G CPE, firmware 3.0.x). Other Xiaomi / MiWiFi routers use the same API family, but endpoints differ between models and firmware versions, so some cards may stay empty. Device discovery works with any router.
+
+This project is not affiliated with Xiaomi or Deutsche Telekom.
+
+## Code structure
+
+| File | Purpose |
+|---|---|
+| `ScanEngine.swift` | Discovery and router polling |
+| `RouterClient.swift` | Xiaomi router login and API calls |
+| `RouterAdmin.swift` | Fixed IP, port forwarding, UPnP, DMZ, QoS, system tab |
+| `NetHistory.swift`, `HistoryView.swift` | Internet monitor and history charts |
+| `SignalVario.swift` | Signal finder with audio feedback |
+| `Localization.swift`, `Strings_en.swift` | Language switch and English strings |
+
+Source strings are Hungarian and serve as translation keys. `tr("…")` returns the English text from `Strings_en.swift` when the app runs in English.
+
+---
+
+## Magyarul
+
+A NetRadar egy macOS-alkalmazás az otthoni hálózat áttekintéséhez. Felderíti az eszközöket, és térképen vagy fában mutatja őket. Xiaomi / MiWiFi alapú routereknél (például Magenta 5G Box) ezeket is kezeli:
+- WiFi és 5G jel
+- fix IP, porttovábbítás, UPnP, DMZ, QoS
+- SMS és adatkeret
+
+Van benne netfigyelő és egy hangjelzéses helykereső is az 5G router elhelyezéséhez.
+
+Építés: `./build.sh`, majd `open NetRadar.app`. A nyelv a Beállítások kártyán váltható.

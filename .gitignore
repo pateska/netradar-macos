@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+NetRadar.app/
+Resources/oui.csv
+.DS_Store
+*.xcodeproj/
+xcuserdata/
