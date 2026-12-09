@@ -34,6 +34,10 @@ struct NetRadarApp: App {
             CommandGroup(after: .newItem) {
                 Button(tr("Szkennelés most")) { Task { await scanner.scan() } }
                     .keyboardShortcut("r")
+                if WindowSnapshot.enabled {
+                    Button("Save window images") { WindowSnapshot.saveAll() }
+                        .keyboardShortcut("p", modifiers: [.command, .shift])
+                }
             }
         }
 

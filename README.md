@@ -6,6 +6,16 @@ A native macOS dashboard for your home network: it discovers every device, draws
 
 The UI is available in **English** and **Hungarian** (*magyar*).
 
+![Network map](docs/screenshots/map.png)
+
+| Topology | Device list |
+|---|---|
+| ![Topology](docs/screenshots/topology.png) | ![Device list](docs/screenshots/list.png) |
+
+![Internet and 5G history](docs/screenshots/history.png)
+
+<sub>IP addresses, MAC addresses, network names and personal names are masked in the screenshots.</sub>
+
 ## Features
 
 **Network discovery (any router)**
