@@ -38,6 +38,18 @@ The UI is available in **English** and **Hungarian** (*magyar*).
 - 5G signal history with cell-change markers (1 hour – 7 days)
 - **Signal finder**: a variometer-style tool for placing the 5G router. It polls the signal and beeps higher and faster at a better spot, hums low at a worse one
 
+## Download
+
+Get `NetRadar-1.0.zip` from the [latest release](https://github.com/pateska/netradar-macos/releases/latest), unzip it and move `NetRadar.app` to Applications. It runs on Apple Silicon and Intel Macs with macOS 14 or later.
+
+**First launch:** NetRadar is not signed with an Apple Developer ID certificate or notarized by Apple, so macOS blocks it the first time ("Apple could not verify…"). To open it anyway:
+
+1. Try to open the app once, then close the warning.
+2. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to the NetRadar message.
+3. Confirm with your password or Touch ID.
+
+You only have to do this once. If you prefer, build it yourself from source instead (see below).
+
 ## Requirements
 
 - macOS 14 Sonoma or later
@@ -91,4 +103,6 @@ A NetRadar egy macOS-alkalmazás az otthoni hálózat áttekintéséhez. Felder�
 
 Van benne netfigyelő és egy hangjelzéses helykereső is az 5G router elhelyezéséhez.
 
-Építés: `./build.sh`, majd `open NetRadar.app`. A nyelv a Beállítások kártyán váltható.
+Letöltés: a [legfrissebb kiadásnál](https://github.com/pateska/netradar-macos/releases/latest) a `NetRadar-1.0.zip`. Az app nincs Apple fejlesztői tanúsítvánnyal aláírva, ezért első indításkor a macOS letiltja. Ilyenkor nyisd meg a Rendszerbeállítások › Adatvédelem és biztonság oldalt, görgess le, és a NetRadarról szóló üzenet mellett kattints a megnyitás gombra (angolul „Open Anyway”). Ezt csak egyszer kell megtenni.
+
+Építés forrásból: `./build.sh`, majd `open NetRadar.app`. A nyelv a Beállítások kártyán váltható.

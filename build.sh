@@ -3,11 +3,18 @@
 set -e
 cd "$(dirname "$0")"
 
-swift build -c release
+# Univerzális bináris (Apple Silicon + Intel); ha nem megy, csak a saját architektúrára
+if swift build -c release --arch arm64 --arch x86_64; then
+  BIN="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/NetRadar"
+else
+  swift build -c release
+  BIN=.build/release/NetRadar
+fi
 APP="NetRadar.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/NetRadar "$APP/Contents/MacOS/NetRadar"
+cp "$BIN" "$APP/Contents/MacOS/NetRadar"
+strip -x "$APP/Contents/MacOS/NetRadar" 2>/dev/null || true
 
 # IEEE MAC-gyártó lista (nyilvános fájl) – egyszer letöltjük és a csomagba tesszük
 if [ ! -s Resources/oui.csv ]; then
@@ -41,7 +48,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
-  <key>NSLocalNetworkUsageDescription</key><string>A NetRadar a helyi hálózaton lévő eszközök felderítéséhez használja a hálózatot.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>NetRadar uses the network to discover devices on your local network.</string>
 </dict>
 </plist>
 PLIST
