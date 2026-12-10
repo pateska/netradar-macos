@@ -28,6 +28,13 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 
     func setUp() {
         UNUserNotificationCenter.current().delegate = self
+        if AppSettings.notifyNewDevices { requestPermission() }
+    }
+
+    /// Az engedélyt előre kérjük (indításkor / bekapcsoláskor): a macOS kérdése az Értesítési központba kerül,
+    /// és amíg nincs rá válasz, az értesítések nem jelennek meg.
+    func requestPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
     /// Az első értesítés előtt kér engedélyt (a rendszer csak egyszer kérdez).
@@ -334,6 +341,7 @@ struct ExtraSettings: View {
                 Toggle(tr("Letöltési sebesség az ikon mellett"), isOn: $menuBarSpeed).padding(.leading, 18)
             }
             Toggle(tr("Értesítés új eszközről"), isOn: $notifyNew)
+                .onChange(of: notifyNew) { _, on in if on { Notifier.shared.requestPermission() } }
             Toggle(tr("Indítás bejelentkezéskor"), isOn: Binding(get: { loginItem }, set: setLogin))
             if let m = loginMessage {
                 Text(m).font(.system(size: 11)).foregroundStyle(Theme.dim)
