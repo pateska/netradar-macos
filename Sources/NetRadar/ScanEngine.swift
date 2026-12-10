@@ -115,6 +115,7 @@ final class ScanEngine: ObservableObject {
         let arp = await NetworkProbe.arpTable()
 
         let now = Date()
+        let knownBefore = Set(known.keys)
         let net = (IPv4.parse(info.ip) ?? 0) & (IPv4.parse(info.netmask) ?? 0)
         let mask = IPv4.parse(info.netmask) ?? 0
         var byIP: [String: NetworkDevice] = [:]
@@ -169,6 +170,10 @@ final class ScanEngine: ObservableObject {
 
         devices = list.sorted { $0.ipSortKey < $1.ipSortKey }
         for i in devices.indices { devices[i].customKind = known[devices[i].mac]?.customKind }
+        // most először látott eszközök (az első szkennelésnél még nincs viszonyítási alap)
+        let newcomers = knownBefore.isEmpty ? [] : Set(devices.filter {
+            $0.isOnline && !$0.isSelf && !$0.mac.isEmpty && !knownBefore.contains($0.mac)
+        }.map(\.mac))
         for d in devices where d.isOnline { remember(d) }
         saveKnown()
         lastScan = now
@@ -179,6 +184,10 @@ final class ScanEngine: ObservableObject {
         status = tr("Eszköznevek feloldása…")
         await resolveNames()
         saveKnown()
+
+        if !newcomers.isEmpty, AppSettings.notifyNewDevices {
+            Notifier.shared.newDevices(devices.filter { newcomers.contains($0.mac) })
+        }
     }
 
     private func resolveNames() async {

@@ -82,7 +82,7 @@ enum Fmt {
     static func date(_ d: Date) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: AppLanguage.current == .en ? "en_US" : "hu_HU")
-        f.dateFormat = "yyyy. MM. dd. HH:mm"
+        f.dateFormat = AppLanguage.current == .en ? "MMM d, yyyy HH:mm" : "yyyy. MM. dd. HH:mm"
         return f.string(from: d)
     }
 }

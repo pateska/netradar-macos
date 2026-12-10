@@ -5,8 +5,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
+        Notifier.shared.setUp()
+        UpdateChecker.shared.start()
     }
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    /// Menüsor-ikonnal az app ablak nélkül is fut tovább.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !AppSettings.menuBarEnabled }
 }
 
 @main
@@ -16,14 +19,19 @@ struct NetRadarApp: App {
     @StateObject private var traffic = TrafficMonitor()
     @StateObject private var topology = TopologyStore()
     @StateObject private var history = NetHistory.shared
+    @StateObject private var updates = UpdateChecker.shared
+    @AppStorage(AppSettings.menuBarKey) private var menuBar = true
+
+    init() { AppSettings.register() }
 
     var body: some Scene {
-        WindowGroup(tr("NetRadar")) {
+        WindowGroup(tr("NetRadar"), id: "main") {
             ContentView()
                 .environmentObject(scanner)
                 .environmentObject(traffic)
                 .environmentObject(topology)
                 .environmentObject(history)
+                .environmentObject(updates)
                 .preferredColorScheme(.dark)
                 .frame(minWidth: 1100, minHeight: 700)
                 .onAppear { history.start() }
@@ -31,6 +39,9 @@ struct NetRadarApp: App {
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1400, height: 860)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button(tr("Frissítés keresése…")) { Task { await updates.check() } }
+            }
             CommandGroup(after: .newItem) {
                 Button(tr("Szkennelés most")) { Task { await scanner.scan() } }
                     .keyboardShortcut("r")
@@ -55,6 +66,17 @@ struct NetRadarApp: App {
                 .preferredColorScheme(.dark)
         }
         .defaultSize(width: 600, height: 760)
+
+        MenuBarExtra(isInserted: $menuBar) {
+            MenuBarContent()
+                .environmentObject(scanner)
+                .environmentObject(traffic)
+                .environmentObject(updates)
+                .preferredColorScheme(.dark)
+        } label: {
+            MenuBarLabel(scanner: scanner, traffic: traffic)
+        }
+        .menuBarExtraStyle(.window)
     }
 }
 

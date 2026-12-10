@@ -38,9 +38,15 @@ The UI is available in **English** and **Hungarian** (*magyar*).
 - 5G signal history with cell-change markers (1 hour – 7 days)
 - **Signal finder**: a variometer-style tool for placing the 5G router. It polls the signal and beeps higher and faster at a better spot, hums low at a worse one
 
+**Everyday**
+- Menu bar icon with 5G/4G signal bars and live download speed; click it for signal details, traffic and devices online. NetRadar keeps running in the menu bar when you close the window (can be turned off)
+- Notification when a device joins your network for the first time
+- Open at login
+- Update checker: tells you when a new version is published on GitHub (can be turned off)
+
 ## Download
 
-Get `NetRadar-1.0.zip` from the [latest release](https://github.com/pateska/netradar-macos/releases/latest), unzip it and move `NetRadar.app` to Applications. It runs on Apple Silicon and Intel Macs with macOS 14 or later.
+Get the `NetRadar-x.y.zip` file from the [latest release](https://github.com/pateska/netradar-macos/releases/latest), unzip it and move `NetRadar.app` to Applications. It runs on Apple Silicon and Intel Macs with macOS 14 or later.
 
 **First launch:** NetRadar is not signed with an Apple Developer ID certificate or notarized by Apple, so macOS blocks it the first time ("Apple could not verify…"). To open it anyway:
 
@@ -62,13 +68,15 @@ You only have to do this once. If you prefer, build it yourself from source inst
 open NetRadar.app
 ```
 
-`build.sh` builds a release binary, downloads the IEEE OUI list on first run, and assembles an ad-hoc signed `NetRadar.app`.
+`build.sh` builds a universal release binary, downloads the IEEE OUI list on first run, and assembles an ad-hoc signed `NetRadar.app`.
 
 On first scan macOS asks for **Local Network** access; it is needed to see MAC addresses.
 
+Set the version with `VERSION=1.1 ./build.sh`. Pushing a `v*` tag (for example `v1.1`) makes GitHub Actions build the app and publish a release with the zip; the release text comes from `RELEASE_NOTES.md`.
+
 ## Privacy and safety
 
-- Everything runs locally. The app talks only to devices on your LAN, to 1.1.1.1 / 8.8.8.8 for the internet monitor, and to the IEEE website when you update the manufacturer list.
+- Everything runs locally. The app talks only to devices on your LAN, to 1.1.1.1 / 8.8.8.8 for the internet monitor, and to the IEEE website when you update the manufacturer list, and to the GitHub API (api.github.com) about twice a day to check for a new version, if that is turned on.
 - The router password is stored in the macOS Keychain; only the router's salted hash is sent to the router.
 - Every action that changes the router (Wi-Fi, fixed IP, port forwarding, UPnP, DMZ, QoS, restart, SMS) asks for confirmation first and explains what will happen.
 - History is stored in `~/Library/Application Support/NetRadar/` and pruned after 30 days.
@@ -88,6 +96,7 @@ This project is not affiliated with Xiaomi or Deutsche Telekom.
 | `RouterAdmin.swift` | Fixed IP, port forwarding, UPnP, DMZ, QoS, system tab |
 | `NetHistory.swift`, `HistoryView.swift` | Internet monitor and history charts |
 | `SignalVario.swift` | Signal finder with audio feedback |
+| `Extras.swift` | Menu bar icon, new-device notifications, open at login, update checker |
 | `Localization.swift`, `Strings_en.swift` | Language switch and English strings |
 
 Source strings are Hungarian and serve as translation keys. `tr("…")` returns the English text from `Strings_en.swift` when the app runs in English.
@@ -101,8 +110,8 @@ A NetRadar egy macOS-alkalmazás az otthoni hálózat áttekintéséhez. Felder�
 - fix IP, porttovábbítás, UPnP, DMZ, QoS
 - SMS és adatkeret
 
-Van benne netfigyelő és egy hangjelzéses helykereső is az 5G router elhelyezéséhez.
+Van benne netfigyelő és egy hangjelzéses helykereső is az 5G router elhelyezéséhez. A menüsorban ikon mutatja a jelerősséget és a sebességet, értesít, ha új eszköz csatlakozik, indulhat bejelentkezéskor, és szól, ha új verzió jelent meg (ehhez naponta kétszer a GitHubot kérdezi; kikapcsolható).
 
-Letöltés: a [legfrissebb kiadásnál](https://github.com/pateska/netradar-macos/releases/latest) a `NetRadar-1.0.zip`. Az app nincs Apple fejlesztői tanúsítvánnyal aláírva, ezért első indításkor a macOS letiltja. Ilyenkor nyisd meg a Rendszerbeállítások › Adatvédelem és biztonság oldalt, görgess le, és a NetRadarról szóló üzenet mellett kattints a megnyitás gombra (angolul „Open Anyway”). Ezt csak egyszer kell megtenni.
+Letöltés: a [legfrissebb kiadásnál](https://github.com/pateska/netradar-macos/releases/latest) a `NetRadar-x.y.zip`. Az app nincs Apple fejlesztői tanúsítvánnyal aláírva, ezért első indításkor a macOS letiltja. Ilyenkor nyisd meg a Rendszerbeállítások › Adatvédelem és biztonság oldalt, görgess le, és a NetRadarról szóló üzenet mellett kattints a megnyitás gombra (angolul „Open Anyway”). Ezt csak egyszer kell megtenni.
 
 Építés forrásból: `./build.sh`, majd `open NetRadar.app`. A nyelv a Beállítások kártyán váltható.

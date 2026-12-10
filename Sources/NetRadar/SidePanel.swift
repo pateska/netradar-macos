@@ -10,6 +10,7 @@ struct SidePanel: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
+                UpdateBanner()
                 ConnectivityCard()
                 if let m = scanner.mobile { MobileCard(info: m) }
                 if let p = scanner.dataPlan { DataPlanCard(plan: p) }
@@ -105,6 +106,8 @@ struct SidePanel: View {
             .font(.system(size: 12))
 
             LanguagePicker().font(.system(size: 12))
+
+            ExtraSettings()
 
             Text(tr("Gyártói adatbázis: \(scanner.vendorCount) MAC-előtag"))
                 .font(.system(size: 11))
