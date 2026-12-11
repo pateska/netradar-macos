@@ -21,6 +21,7 @@ struct SidePanel: View {
                 networkCard
                 summaryCard
                 settingsCard
+                MCPSettings()
             }
         }
         .scrollIndicators(.never)

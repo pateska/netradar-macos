@@ -44,6 +44,11 @@ The UI is available in **English** and **Hungarian** (*magyar*).
 - Open at login
 - Update checker: tells you when a new version is published on GitHub (can be turned off)
 
+**AI assistant access (MCP server, optional)**
+- Built-in [Model Context Protocol](https://modelcontextprotocol.io) server, so Claude or another AI assistant can read NetRadar's live data: devices, 5G signal, Wi-Fi, router config, traffic, data plan and internet history
+- Read-only: it cannot change router settings and never returns passwords. SMS messages only if you allow it
+- Listens on `127.0.0.1` only and needs a bearer token
+
 ## Download
 
 Get the `NetRadar-x.y.zip` file from the [latest release](https://github.com/pateska/netradar-macos/releases/latest), unzip it and move `NetRadar.app` to Applications. It runs on Apple Silicon and Intel Macs with macOS 14 or later.
@@ -74,11 +79,33 @@ On first scan macOS asks for **Local Network** access; it is needed to see MAC a
 
 Set the version with `VERSION=1.1 ./build.sh`. Pushing a `v*` tag (for example `v1.1`) makes GitHub Actions build the app and publish a release with the zip; the release text comes from `RELEASE_NOTES.md`.
 
+## MCP server (Claude and other AI assistants)
+
+Turn it on in NetRadar › Settings › **MCP server**. The card has buttons that copy the exact setup for you.
+
+**Claude Code** (HTTP):
+
+```bash
+claude mcp add --transport http --scope user netradar http://127.0.0.1:47615/mcp --header "Authorization: Bearer <token>"
+```
+
+**Claude Desktop** (stdio): add this to `claude_desktop_config.json` under `mcpServers`. The NetRadar binary then acts as a bridge to the running app, and starts the app if it is not running:
+
+```json
+"netradar": {
+  "command": "/Applications/NetRadar.app/Contents/MacOS/NetRadar",
+  "args": ["--mcp"]
+}
+```
+
+Tools: `get_overview`, `list_devices`, `get_device`, `get_mobile_signal`, `get_wifi`, `get_router`, `get_traffic`, `get_history`, `get_data_plan`, `list_sms` (only if allowed), `scan_now`. All are read-only; `scan_now` runs a normal network scan.
+
 ## Privacy and safety
 
 - Everything runs locally. The app talks only to devices on your LAN, to 1.1.1.1 / 8.8.8.8 for the internet monitor, and to the IEEE website when you update the manufacturer list, and to the GitHub API (api.github.com) about twice a day to check for a new version, if that is turned on.
 - The router password is stored in the macOS Keychain; only the router's salted hash is sent to the router.
 - Every action that changes the router (Wi-Fi, fixed IP, port forwarding, UPnP, DMZ, QoS, restart, SMS) asks for confirmation first and explains what will happen.
+- The MCP server is off by default. When on, it accepts connections only from this Mac (127.0.0.1) with a random token, rejects requests from web pages (Host / Origin check), and has no tool that changes the router. Data you ask an AI assistant about is sent to that assistant's provider.
 - History is stored in `~/Library/Application Support/NetRadar/` and pruned after 30 days.
 
 ## Router compatibility
@@ -96,6 +123,7 @@ This project is not affiliated with Xiaomi or Deutsche Telekom.
 | `RouterAdmin.swift` | Fixed IP, port forwarding, UPnP, DMZ, QoS, system tab |
 | `NetHistory.swift`, `HistoryView.swift` | Internet monitor and history charts |
 | `SignalVario.swift` | Signal finder with audio feedback |
+| `MCPServer.swift` | MCP server (HTTP on 127.0.0.1), tools, stdio bridge (`--mcp`) |
 | `Extras.swift` | Menu bar icon, new-device notifications, open at login, update checker |
 | `Localization.swift`, `Strings_en.swift` | Language switch and English strings |
 
@@ -111,6 +139,8 @@ A NetRadar egy macOS-alkalmazás az otthoni hálózat áttekintéséhez. Felder�
 - SMS és adatkeret
 
 Van benne netfigyelő és egy hangjelzéses helykereső is az 5G router elhelyezéséhez. A menüsorban ikon mutatja a jelerősséget és a sebességet, értesít, ha új eszköz csatlakozik, indulhat bejelentkezéskor, és szól, ha új verzió jelent meg (ehhez naponta kétszer a GitHubot kérdezi; kikapcsolható).
+
+Beépített MCP szervere is van (Beállítások › MCP szerver), amivel a Claude vagy más AI-asszisztens olvashatja a NetRadar adatait. Csak olvasni tud, routert nem módosít, jelszót nem lát, SMS-t csak külön engedéllyel; csak erről a Macről, tokennel érhető el.
 
 Letöltés: a [legfrissebb kiadásnál](https://github.com/pateska/netradar-macos/releases/latest) a `NetRadar-x.y.zip`. Az app nincs Apple fejlesztői tanúsítvánnyal aláírva, ezért első indításkor a macOS letiltja. Ilyenkor nyisd meg a Rendszerbeállítások › Adatvédelem és biztonság oldalt, görgess le, és a NetRadarról szóló üzenet mellett kattints a megnyitás gombra (angolul „Open Anyway”). Ezt csak egyszer kell megtenni.
 

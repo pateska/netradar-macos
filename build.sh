@@ -11,7 +11,8 @@ else
   BIN=.build/release/NetRadar
 fi
 APP="NetRadar.app"
-# verzió: VERSION=1.1 ./build.sh (alapból 1.0); a build-szám a git commitok száma
+# verzió: VERSION=1.2 ./build.sh (alapból a legutóbbi git címke); a build-szám a git commitok száma
+VERSION="${VERSION:-$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//')}"
 VERSION="${VERSION:-1.0}"
 BUILD="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 rm -rf "$APP"

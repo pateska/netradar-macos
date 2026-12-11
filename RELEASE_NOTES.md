@@ -1,12 +1,9 @@
 ## What's new
 
-- **Menu bar icon** with 5G/4G signal bars and live download speed; click it for signal details, traffic, devices online and quick actions. The app keeps running in the menu bar when you close the window (can be turned off).
-- **New device notifications** when a device joins your network for the first time
-- **Open at login** option
-- **Update checker**: NetRadar tells you when a new version is out on GitHub (can be turned off)
-- English translation fixes
+- **MCP server for AI assistants**: Claude (Code or Desktop) and other MCP clients can read NetRadar's live data: devices, 5G signal, Wi-Fi, router config, traffic, data plan and internet history. Read-only, local only (127.0.0.1) with a token, off by default. Turn it on in Settings › MCP server; the card copies the setup command for you.
+- Notification permission is requested at launch, so the first new-device notification is not lost
 
-**Újdonságok:** menüsor-ikon jelerősséggel és sebességgel, értesítés új eszközről, indítás bejelentkezéskor, frissítéskereső, fordítási javítások.
+**Újdonságok:** MCP szerver AI-asszisztensekhez (csak olvasás, csak helyben, tokennel, alapból kikapcsolva); az értesítési engedélyt már induláskor kéri.
 
 ## Install
 

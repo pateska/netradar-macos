@@ -12,7 +12,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !AppSettings.menuBarEnabled }
 }
 
-@main
 struct NetRadarApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var scanner = ScanEngine()
@@ -34,7 +33,12 @@ struct NetRadarApp: App {
                 .environmentObject(updates)
                 .preferredColorScheme(.dark)
                 .frame(minWidth: 1100, minHeight: 700)
-                .onAppear { history.start() }
+                .onAppear {
+                    history.start()
+                    MCPServer.shared.scanner = scanner
+                    MCPServer.shared.traffic = traffic
+                    MCPServer.shared.apply()
+                }
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1400, height: 860)
