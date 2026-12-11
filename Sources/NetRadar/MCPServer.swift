@@ -358,7 +358,7 @@ struct MCPTools {
             }])
         case "scan_now":
             await scanner.scan()
-            return Self.content(["scanned_at": Self.iso(scanner.lastScan), "online": scanner.online.count,
+            return Self.content(["scanned_at": Self.isoOpt(scanner.lastScan), "online": scanner.online.count,
                                  "known": scanner.devices.count, "new_last_24h": scanner.online.filter(\.isNew).count])
         default:
             return Self.errorContent("Unknown tool: \(name)")
@@ -375,7 +375,7 @@ struct MCPTools {
         let s = history.summary(since: Date().addingTimeInterval(-24 * 3600))
         var o: [String: Any?] = [
             "app_version": UpdateChecker.currentVersion,
-            "last_scan": Self.iso(scanner.lastScan),
+            "last_scan": Self.isoOpt(scanner.lastScan),
             "devices_online": scanner.online.count,
             "devices_known_offline": scanner.devices.filter { !$0.isOnline }.count,
             "devices_new_last_24h": scanner.online.filter(\.isNew).count,
@@ -501,11 +501,14 @@ struct MCPTools {
                              "session_down_bytes": t.sessionDown, "session_up_bytes": t.sessionUp]
         }
         if top > 0 {
-            o["top_devices"] = scanner.online
-                .filter { ($0.routerDown ?? 0) + ($0.routerUp ?? 0) > 0 }
-                .sorted { ($0.routerDown ?? 0) + ($0.routerUp ?? 0) > ($1.routerDown ?? 0) + ($1.routerUp ?? 0) }
-                .prefix(top)
-                .map { ["name": $0.displayName, "ip": $0.ip, "down_mbps": Self.mbps($0.routerDown ?? 0), "up_mbps": Self.mbps($0.routerUp ?? 0)] }
+            func load(_ d: NetworkDevice) -> Double { (d.routerDown ?? 0) + (d.routerUp ?? 0) }
+            let busiest: [NetworkDevice] = Array(scanner.online.filter { load($0) > 0 }.sorted { load($0) > load($1) }.prefix(top))
+            var rows: [[String: Any]] = []
+            for d in busiest {
+                rows.append(["name": d.displayName, "ip": d.ip,
+                             "down_mbps": Self.mbps(d.routerDown ?? 0), "up_mbps": Self.mbps(d.routerUp ?? 0)])
+            }
+            o["top_devices"] = rows
         }
         return Self.clean(o)
     }
@@ -547,7 +550,7 @@ struct MCPTools {
                 "cell_changes": s.cellChanges,
             ]),
             "outages": history.outages.filter { ($0.end ?? Date()) >= since }.map {
-                Self.clean(["kind": $0.kind.rawValue, "start": Self.iso($0.start), "end": $0.end.map(Self.iso),
+                Self.clean(["kind": $0.kind.rawValue, "start": Self.iso($0.start), "end": $0.end.map { Self.iso($0) },
                             "seconds": Int($0.duration), "ongoing": $0.end == nil ? true : nil])
             },
             "cell_changes": history.cellChanges.filter { $0.t >= since }.map { ["time": Self.iso($0.t), "change": $0.text] },
@@ -562,7 +565,7 @@ struct MCPTools {
             "limit_gb": p.hasLimit ? p.limitGB : nil, "total_gb": p.totalGB > 0 ? p.totalGB : nil,
             "used_percent": p.hasLimit ? Self.round(p.fraction * 100) : nil,
             "reset_day_of_month": p.planType == 1 ? p.beginDay : nil,
-            "next_reset": p.nextReset.map(Self.iso),
+            "next_reset": p.nextReset.map { Self.iso($0) },
             "over_use_action": p.overUseAction == 1 ? "warn_and_block_mobile_data" : "warn_only",
         ])
     }
@@ -586,7 +589,7 @@ struct MCPTools {
         let f = ISO8601DateFormatter(); f.timeZone = .current; f.formatOptions = [.withInternetDateTime]; return f
     }()
     static func iso(_ d: Date) -> String { isoFmt.string(from: d) }
-    static func iso(_ d: Date?) -> String? { d.map { isoFmt.string(from: $0) } }
+    static func isoOpt(_ d: Date?) -> String? { d.map { isoFmt.string(from: $0) } }
 }
 
 extension Array {
