@@ -292,7 +292,9 @@ struct MCPTools {
             tool("get_mobile_signal", "5G / 4G signal",
                  "Mobile connection of the 5G router: link type, operator, RSRP/RSRQ/SINR, bands, cell IDs, carrier aggregation and every raw field the router reports."),
             tool("get_wifi", "Wi-Fi networks",
-                 "The router's Wi-Fi networks (SSID, band, channel, width, encryption, Wi-Fi 6, hidden, enabled) and how many devices use each, plus LAN port link states. Passwords are never included."),
+                 "The router's Wi-Fi networks (SSID, band, channel, width, encryption, Wi-Fi 6, hidden, enabled) and how many devices use each, plus LAN port link states and Xiaomi Mesh nodes. Passwords are never included."),
+            tool("scan_wifi_neighbors", "Neighbour Wi-Fi and channel advice",
+                 "Scans nearby Wi-Fi networks with this Mac's Wi-Fi card (takes a few seconds, changes nothing) and returns them with channel, width and signal, plus a per-band channel recommendation for the router based on interference. The scan is done from the Mac's location."),
             tool("get_router", "Router configuration",
                  "Router status (model, firmware, CPU, memory, uptime) and configuration: fixed IPs (DHCP reservations), port forwarding, UPnP mappings, DMZ and QoS limits."),
             tool("get_traffic", "Traffic",
@@ -356,6 +358,29 @@ struct MCPTools {
             return Self.content(["count": scanner.smsList.count, "messages": scanner.smsList.prefix(n).map {
                 ["from": $0.phone, "date": $0.date, "text": $0.content, "read": $0.isRead, "draft": $0.isDraft] as [String: Any]
             }])
+        case "scan_wifi_neighbors":
+            let an = WifiAnalyzer.shared
+            await an.scan(wifi: scanner.wifi)
+            if let e = an.error { return Self.errorContent(e) }
+            let nets: [[String: Any]] = an.neighbors.map {
+                Self.clean(["ssid": $0.ssid, "band": $0.band.rawValue, "channel": $0.channel, "width_mhz": $0.width,
+                            "rssi_dbm": $0.rssi, "own_network": $0.isOwn])
+            }
+            let adv: [[String: Any]] = an.advice.map { a in
+                Self.clean([
+                    "band": a.band.rawValue, "ssid": a.network.ssid, "width_mhz": a.width,
+                    "current_channel": a.current, "auto_channel": a.network.autoChannel,
+                    "current_interference_dbm": a.currentScore.map { Self.round($0.level) },
+                    "recommended_channel": a.best?.channel, "recommended_interference_dbm": a.best.map { Self.round($0.level) },
+                    "recommended_is_dfs": a.best?.dfs, "change_recommended": a.shouldChange,
+                    "channels": a.scores.map { ["channel": $0.channel, "interference_dbm": Self.round($0.level), "dfs": $0.dfs] as [String: Any] },
+                ])
+            }
+            return Self.content(Self.clean([
+                "scanned_at": Self.isoOpt(an.lastScan), "networks": nets, "advice": adv,
+                "names_hidden": an.namesHidden ? "macOS hides network names until NetRadar gets Location access; own network is guessed." : nil,
+                "note": "Interference is the summed signal of overlapping neighbour networks (-100 dBm = clean). Changing the channel is only possible by the user in NetRadar.",
+            ]))
         case "scan_now":
             await scanner.scan()
             return Self.content(["scanned_at": Self.isoOpt(scanner.lastScan), "online": scanner.online.count,
@@ -393,7 +418,10 @@ struct MCPTools {
             "data_plan": scanner.dataPlan.map(plan),
         ]
         if let i = scanner.info {
-            o["this_mac"] = ["interface": i.name, "ip": i.ip, "mac": i.mac, "subnet": i.cidr, "gateway": i.gateway] as [String: Any?]
+            let speed = NetworkProbe.linkSpeed(i.name).map { ($0 / 1_000_000).rounded() }
+            o["this_mac"] = Self.clean(["interface": i.name, "ip": i.ip, "mac": i.mac, "subnet": i.cidr, "gateway": i.gateway,
+                                        "connection": ConnectionType.currentMac(interface: i.name)?.rawValue,
+                                        "link_speed_mbps": speed])
         }
         return Self.clean(o)
     }
@@ -455,7 +483,17 @@ struct MCPTools {
                 "devices_online": scanner.devices.filter { $0.isOnline && $0.connection == w.connection }.count,
             ])
         }
-        return ["networks": nets, "lan_ports_link_up": scanner.lanPorts]
+        var ports: [[String: Any]] = []
+        for (i, up) in scanner.lanPorts.enumerated() {
+            ports.append(Self.clean(["port": i + 1, "link_up": up,
+                                     "max_speed": scanner.lanPortMax[safe: i].flatMap { $0.isEmpty ? nil : $0 }]))
+        }
+        let mesh: [[String: Any]] = scanner.meshNodes.map {
+            Self.clean(["name": $0.name, "ip": $0.ip, "mac": $0.mac, "hardware": $0.hardware, "location": $0.locale,
+                        "backhaul": $0.backhaul, "devices_online": $0.clients])
+        }
+        return ["networks": nets, "lan_ports": ports, "mesh_nodes": mesh,
+                "note": "max_speed is what the router port supports, not the negotiated speed of the plugged-in device."]
     }
 
     private func router() -> [String: Any] {

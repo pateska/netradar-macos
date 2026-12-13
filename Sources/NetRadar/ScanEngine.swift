@@ -19,7 +19,9 @@ final class ScanEngine: ObservableObject {
     @Published var wanHistory: [TrafficSample] = []
     @Published var wifi: [WifiNetwork] = []
     @Published var lanPorts: [Bool] = []
+    @Published var lanPortMax: [String] = []      // a router szerint a port legnagyobb sebessége, pl. "1G"
     @Published var routerHardware: String?
+    @Published var meshNodes: [MeshNode] = []
     var wifiFetched = Date.distantPast
     var wifiBSD = 0
     @Published var routerConfig: RouterConfig?
@@ -415,8 +417,14 @@ extension ScanEngine {
             if let lan = await router.tryGet("xqnetwork/lan_info"), let links = lan["linkList"] as? [Any] {
                 lanPorts = links.map { JSONValue.double($0) == 1 }
             }
+            if lanPortMax.isEmpty, let map = await router.tryGet("misystem/get_ps_map"),
+               let ports = map["ports"] as? [[String: Any]] {
+                lanPortMax = ports.filter { ($0["service"] as? String ?? "LAN") == "LAN" }
+                    .map { $0["speed"] as? String ?? "" }
+            }
             if let topo = await router.tryGet("misystem/topo_graph"), let g = topo["graph"] as? [String: Any] {
                 routerHardware = g["hardware"] as? String
+                meshNodes = MeshNode.parse(graph: g)
             }
         }
         // SMS-lista és adatkeret: két percenként (csak olvasás)
@@ -551,7 +559,7 @@ extension ScanEngine {
         if let gw = info?.gateway { Keychain.delete(account: gw) }
         router = nil
         for i in devices.indices where !devices[i].isSelf { devices[i].connection = nil }
-        wifi = []; lanPorts = []; wifiFetched = .distantPast; routerConfig = nil
+        wifi = []; lanPorts = []; lanPortMax = []; meshNodes = []; wifiFetched = .distantPast; routerConfig = nil
         smsList = []; smsBoxCount = nil; dataPlan = nil; smsFetched = .distantPast
         routerState = .needsLogin
     }

@@ -34,7 +34,8 @@ struct TopologyView: View {
 
     private var branches: [Branch] {
         let linked = Set(topology.nodes.compactMap(\.linkedMAC))
-        let free = online.filter { topology.parent(of: $0) == nil && !linked.contains($0.id) }
+        let meshIPs = Set(scanner.meshNodes.compactMap(\.ip))
+        let free = online.filter { topology.parent(of: $0) == nil && !linked.contains($0.id) && !meshIPs.contains($0.ip) }
         let topNodes = topology.nodes.filter { $0.parentID == nil }.sorted { $0.name < $1.name }
         var out: [Branch] = []
 
@@ -56,6 +57,11 @@ struct TopologyView: View {
             if net?.enabled == false { sub = (sub ?? "") + tr(" · kikapcsolva") }
             out.append(Branch(id: c.rawValue, title: c == .guest ? tr("Vendég WiFi") : tr("WiFi \(c.label)"), subtitle: sub,
                               symbol: "wifi", color: c.color, devices: devs, nodes: nodes))
+        }
+        for n in scanner.meshNodes {
+            out.append(Branch(id: "mesh-\(n.id)", title: n.name, subtitle: ([tr("Mesh node")] + [n.subtitle]).filter { !$0.isEmpty }.joined(separator: " · "),
+                              symbol: "point.3.filled.connected.trianglepath.dotted", color: Theme.cyan,
+                              devices: online.filter { $0.ip == n.ip }, nodes: []))
         }
         let unknown = free.filter { $0.connection == nil }
         if !unknown.isEmpty {

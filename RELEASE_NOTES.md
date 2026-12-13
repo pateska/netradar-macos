@@ -1,9 +1,12 @@
 ## What's new
 
-- **MCP server for AI assistants**: Claude (Code or Desktop) and other MCP clients can read NetRadar's live data: devices, 5G signal, Wi-Fi, router config, traffic, data plan and internet history. Read-only, local only (127.0.0.1) with a token, off by default. Turn it on in Settings › MCP server; the card copies the setup command for you.
-- Notification permission is requested at launch, so the first new-device notification is not lost
+- **Nearby Wi-Fi and channel advice**: NetRadar scans the networks around you with the Mac's Wi-Fi card, shows how crowded each channel is, and suggests a better channel for each band of your router. One click opens the Wi-Fi editor with the suggested channel (you still confirm before anything is saved). Location access lets macOS show the network names; it works without it too.
+- **Mesh status**: Xiaomi Mesh nodes appear on the Wi-Fi card and on the topology, with backhaul and device count (read-only).
+- **Wired link speed**: this Mac's Ethernet speed (100 Mbit/s, 1 Gbit/s, …) on the Wi-Fi card and in the device details, with a warning for a slow link; LAN port tooltips show the router port's maximum speed.
+- MCP: new `scan_wifi_neighbors` tool; `get_wifi` now includes LAN ports with max speed and mesh nodes; `get_overview` includes this Mac's link speed.
+- English texts: correct singular/plural ("1 device", "13 devices").
 
-**Újdonságok:** MCP szerver AI-asszisztensekhez (csak olvasás, csak helyben, tokennel, alapból kikapcsolva); az értesítési engedélyt már induláskor kéri.
+**Újdonságok:** szomszédos WiFi-k és csatornaajánlás (egy kattintással a WiFi szerkesztőbe, megerősítéssel); mesh állapot a WiFi kártyán és a topológián; a Mac kábeles sebessége (100 Mbit/s / 1 Gbit/s) figyelmeztetéssel, ha lassú; új MCP eszköz: `scan_wifi_neighbors`.
 
 ## Install
 
@@ -31,7 +34,7 @@ On the first scan macOS also asks for **Local Network** access. Allow it, otherw
 
 ## Magyarul
 
-Töltsd le lent a the `NetRadar-x.y.zip` fájlt, csomagold ki, és tedd a `NetRadar.app`-ot az Alkalmazások mappába. macOS 14 vagy újabb kell, Apple Silicon és Intel Macen is fut.
+Töltsd le lent a `NetRadar-x.y.zip` fájlt, csomagold ki, és tedd a `NetRadar.app`-ot az Alkalmazások mappába. macOS 14 vagy újabb kell, Apple Silicon és Intel Macen is fut.
 
 **Első indítás:** az app nincs Apple fejlesztői tanúsítvánnyal (Developer ID) aláírva, és az Apple nem hitelesítette (notarization), ezért a macOS első indításkor letiltja. Ilyenkor:
 

@@ -51,6 +51,19 @@ struct DeviceDetailView: View {
                 row(tr("Bonjour (mDNS)"), d.mdnsName ?? "–")
                 row(tr("NetBIOS"), d.netbiosName ?? "–")
                 row(tr("Interfész"), d.interface)
+                if d.isSelf, let bps = NetworkProbe.linkSpeed(d.interface) {
+                    let wired = ConnectionType.currentMac(interface: d.interface) == .wired
+                    GridRow {
+                        Text(tr("Kapcsolati sebesség")).foregroundStyle(Theme.dim)
+                        HStack(spacing: 6) {
+                            Text(Fmt.linkSpeed(bps)).monospacedDigit()
+                            if wired && bps <= 100_000_000 {
+                                Label(tr("lassú link – a kábel vagy az adapter fékez"), systemImage: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(Theme.orange).font(.system(size: 11))
+                            }
+                        }
+                    }
+                }
                 row(tr("Kapcsolat"), d.connection?.label ?? tr("Ismeretlen (router bejelentkezés szükséges)"))
                 if d.routerName != nil { row(tr("Név a routerben"), d.routerName ?? "") }
                 if case .connected = scanner.routerState, !d.isGateway, !d.mac.isEmpty {

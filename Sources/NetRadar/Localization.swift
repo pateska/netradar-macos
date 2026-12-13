@@ -84,15 +84,23 @@ func trKey(_ key: String) -> String {
 private func fill(_ template: String, _ args: [String]) -> String {
     var out = ""
     var next = 0
+    var last = ""                       // a legutóbb beírt érték (az angol többes számhoz)
     var i = template.startIndex
     while i < template.endIndex {
         let c = template[i]
+        // "{s}": angol többes szám jele – 1 után elmarad, minden más szám után "s"
+        if c == "{", template[i...].hasPrefix("{s}") {
+            if last != "1" { out += "s" }
+            i = template.index(i, offsetBy: 3)
+            continue
+        }
         guard c == "%" else { out.append(c); i = template.index(after: i); continue }
         let j = template.index(after: i)
         guard j < template.endIndex else { out.append(c); break }
         if template[j] == "%" { out.append("%"); i = template.index(after: j); continue }
         if template[j] == "@" {
-            out += next < args.count ? args[next] : ""
+            last = next < args.count ? args[next] : ""
+            out += last
             next += 1
             i = template.index(after: j)
             continue
@@ -104,7 +112,8 @@ private func fill(_ template: String, _ args: [String]) -> String {
         if !num.isEmpty, k < template.endIndex, template[k] == "$" {
             let at = template.index(after: k)
             if at < template.endIndex, template[at] == "@", let n = Int(num), n >= 1 {
-                out += n - 1 < args.count ? args[n - 1] : ""
+                last = n - 1 < args.count ? args[n - 1] : ""
+                out += last
                 i = template.index(after: at)
                 continue
             }

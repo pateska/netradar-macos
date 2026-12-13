@@ -93,6 +93,23 @@ enum NetworkProbe {
 
     struct Addr { var ip: String?; var mask: String?; var mac: String? }
 
+    /// Az interfész kapcsolati sebessége bit/s-ban (kábelnél a megtárgyalt 100/1000 Mbit/s,
+    /// WiFi-nél az aktuális adatsebesség). nil, ha a rendszer nem tudja.
+    static func linkSpeed(_ name: String) -> Double? {
+        var head: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&head) == 0, let first = head else { return nil }
+        defer { freeifaddrs(head) }
+        for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            let ifa = ptr.pointee
+            guard let sa = ifa.ifa_addr, Int32(sa.pointee.sa_family) == AF_LINK,
+                  String(cString: ifa.ifa_name) == name,
+                  let data = ifa.ifa_data?.assumingMemoryBound(to: if_data.self) else { continue }
+            let b = Double(data.pointee.ifi_baudrate)
+            return b > 0 ? b : nil
+        }
+        return nil
+    }
+
     static func interfaceAddresses() -> [String: Addr] {
         var result: [String: Addr] = [:]
         var head: UnsafeMutablePointer<ifaddrs>?

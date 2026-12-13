@@ -142,6 +142,7 @@ struct WifiCard: View {
     @EnvironmentObject var scanner: ScanEngine
     @State private var qrFor: WifiNetwork?
     @State private var editing: WifiNetwork?
+    @State private var analyzing = false
 
     var body: some View {
         Card(title: tr("WIFI HÁLÓZATOK")) {
@@ -149,11 +150,26 @@ struct WifiCard: View {
                 row(w)
                 if w.id != scanner.wifi.last?.id { Divider().overlay(Theme.stroke) }
             }
+            if !scanner.wifi.isEmpty {
+                Divider().overlay(Theme.stroke)
+                WifiAnalyzerRow { analyzing = true }
+            }
+            if scanner.routerHardware != nil {
+                Divider().overlay(Theme.stroke)
+                MeshRows()
+            }
             if !scanner.lanPorts.isEmpty {
                 Divider().overlay(Theme.stroke)
                 HStack(spacing: 8) {
                     Image(systemName: "cable.connector").foregroundStyle(Theme.blue)
                     Text(tr("LAN portok")).font(.system(size: 12))
+                    if let me = scanner.info, ConnectionType.currentMac(interface: me.name) == .wired,
+                       let bps = NetworkProbe.linkSpeed(me.name) {
+                        Text("· Mac " + Fmt.linkSpeed(bps))
+                            .font(.system(size: 11)).foregroundStyle(bps <= 100_000_000 ? Theme.orange : Theme.dim)
+                            .lineLimit(1).fixedSize()
+                            .help(tr("Ez a Mac ilyen sebességgel kapcsolódik a kábelen"))
+                    }
                     Spacer()
                     ForEach(Array(scanner.lanPorts.enumerated()), id: \.offset) { i, up in
                         Text("\(i + 1)")
@@ -162,13 +178,22 @@ struct WifiCard: View {
                             .background((up ? Theme.green : Theme.dim).opacity(up ? 0.25 : 0.12),
                                         in: RoundedRectangle(cornerRadius: 4))
                             .foregroundStyle(up ? Theme.green : Theme.dim)
-                            .help(up ? tr("Port \(i + 1): kapcsolat van") : tr("Port \(i + 1): nincs bedugva"))
+                            .help(portHelp(i, up))
                     }
                 }
             }
         }
         .sheet(item: $qrFor) { WifiQRSheet(network: $0) }
         .sheet(item: $editing) { WifiEditSheet(network: $0).environmentObject(scanner) }
+        .sheet(isPresented: $analyzing) { WifiAnalyzerSheet().environmentObject(scanner) }
+    }
+
+    private func portHelp(_ i: Int, _ up: Bool) -> String {
+        var t = up ? tr("Port \(i + 1): kapcsolat van") : tr("Port \(i + 1): nincs bedugva")
+        if let m = scanner.lanPortMax[safe: i], !m.isEmpty {
+            t += " · " + tr("max. \(m.replacingOccurrences(of: "G", with: " Gbit/s").replacingOccurrences(of: "M", with: " Mbit/s"))")
+        }
+        return t
     }
 
     private func clients(_ w: WifiNetwork) -> Int {
@@ -273,9 +298,17 @@ struct WifiEditSheet: View {
     @State private var error: String?
     @State private var done: String?
 
-    init(network: WifiNetwork) {
+    init(network: WifiNetwork, presetChannel: Int? = nil) {
         original = network
-        _draft = State(initialValue: network)
+        var d = network
+        if let c = presetChannel {
+            d.autoChannel = false
+            d.channel = c
+            if let b = d.bandwidth, let allowed = d.channels.first(where: { $0.channel == c })?.widths, !allowed.contains(b) {
+                d.bandwidth = nil
+            }
+        }
+        _draft = State(initialValue: d)
     }
 
     private static let encryptions: [(String, String)] = [

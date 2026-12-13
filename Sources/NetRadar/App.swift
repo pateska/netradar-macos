@@ -38,6 +38,7 @@ struct NetRadarApp: App {
                     MCPServer.shared.scanner = scanner
                     MCPServer.shared.traffic = traffic
                     MCPServer.shared.apply()
+                    WifiAnalyzer.shared.startBackground(scanner: scanner)
                 }
         }
         .windowStyle(.hiddenTitleBar)

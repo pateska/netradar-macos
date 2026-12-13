@@ -59,6 +59,16 @@ final class TrafficMonitor: ObservableObject {
 }
 
 enum Fmt {
+    /// Kapcsolati sebesség bit/s-ból: "1 Gbit/s", "2.5 Gbit/s", "100 Mbit/s", "866 Mbit/s".
+    static func linkSpeed(_ bps: Double) -> String {
+        let m = bps / 1_000_000
+        if m >= 1000 {
+            let g = m / 1000
+            return (g == g.rounded() ? String(format: "%.0f", g) : String(format: "%.1f", g)) + " Gbit/s"
+        }
+        return String(format: "%.0f", m) + " Mbit/s"
+    }
+
     static func mbit(_ v: Double) -> String {
         v < 10 ? String(format: "%.1f", v) : String(format: "%.0f", v)
     }

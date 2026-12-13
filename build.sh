@@ -52,6 +52,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>NSLocationUsageDescription</key><string>macOS only reveals the names of nearby Wi-Fi networks to apps with Location access. NetRadar uses them for the channel recommendation; your location is never read or stored.</string>
+  <key>NSLocationWhenInUseUsageDescription</key><string>macOS only reveals the names of nearby Wi-Fi networks to apps with Location access. NetRadar uses them for the channel recommendation; your location is never read or stored.</string>
   <key>NSLocalNetworkUsageDescription</key><string>NetRadar uses the network to discover devices on your local network.</string>
 </dict>
 </plist>
