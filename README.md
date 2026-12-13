@@ -12,7 +12,9 @@ The UI is available in **English** and **Hungarian** (*magyar*).
 |---|---|
 | ![Topology](docs/screenshots/topology.png) | ![Device list](docs/screenshots/list.png) |
 
-![Internet and 5G history](docs/screenshots/history.png)
+| Nearby Wi-Fi and channel advice | Internet and 5G history |
+|---|---|
+| ![Nearby Wi-Fi and channel advice](docs/screenshots/wifi.png) | ![Internet and 5G history](docs/screenshots/history.png) |
 
 <sub>IP addresses, MAC addresses, network names and personal names are masked in the screenshots.</sub>
 
@@ -29,6 +31,9 @@ The UI is available in **English** and **Hungarian** (*magyar*).
 - Which device is on which band (2.4 / 5 / 6 GHz, guest, wired), live per-device traffic
 - 5G / 4G signal (RSRP, RSRQ, SINR, bands, carrier aggregation)
 - Wi-Fi settings with QR codes, and editing with a confirmation step
+- **Nearby Wi-Fi and channel advice**: scans the networks around you with the Mac's Wi-Fi card, shows how crowded each channel is and suggests a better channel per band; one click opens the Wi-Fi editor with it
+- Xiaomi Mesh status: mesh nodes on the Wi-Fi card and the topology, with backhaul and device count
+- LAN port status with the port's maximum speed
 - Fixed IPs (DHCP reservations), port forwarding, UPnP, DMZ, QoS
 - Firmware update check, system log download, router restart
 - SMS inbox on the router's SIM, data plan monitoring
@@ -42,6 +47,7 @@ The UI is available in **English** and **Hungarian** (*magyar*).
 - Menu bar icon with 5G/4G signal bars and live download speed; click it for signal details, traffic and devices online. NetRadar keeps running in the menu bar when you close the window (can be turned off)
 - Notification when a device joins your network for the first time
 - Open at login
+- This Mac's wired link speed (100 Mbit/s, 1 Gbit/s, …) with a warning when the link is slow
 - Update checker: tells you when a new version is published on GitHub (can be turned off)
 
 **AI assistant access (MCP server, optional)**
@@ -75,7 +81,7 @@ open NetRadar.app
 
 `build.sh` builds a universal release binary, downloads the IEEE OUI list on first run, and assembles an ad-hoc signed `NetRadar.app`.
 
-On first scan macOS asks for **Local Network** access; it is needed to see MAC addresses.
+On first scan macOS asks for **Local Network** access; it is needed to see MAC addresses. The nearby Wi-Fi view asks for **Location** access: macOS only reveals Wi-Fi network names to apps that have it. NetRadar never reads or stores your location, and the channel advice works without it too.
 
 Set the version with `VERSION=1.1 ./build.sh`. Pushing a `v*` tag (for example `v1.1`) makes GitHub Actions build the app and publish a release with the zip; the release text comes from `RELEASE_NOTES.md`.
 
@@ -98,11 +104,12 @@ claude mcp add --transport http --scope user netradar http://127.0.0.1:47615/mcp
 }
 ```
 
-Tools: `get_overview`, `list_devices`, `get_device`, `get_mobile_signal`, `get_wifi`, `get_router`, `get_traffic`, `get_history`, `get_data_plan`, `list_sms` (only if allowed), `scan_now`. All are read-only; `scan_now` runs a normal network scan.
+Tools: `get_overview`, `list_devices`, `get_device`, `get_mobile_signal`, `get_wifi`, `get_router`, `get_traffic`, `get_history`, `get_data_plan`, `list_sms` (only if allowed), `scan_wifi_neighbors`, `scan_now`. All are read-only; `scan_now` runs a normal network scan and `scan_wifi_neighbors` a Wi-Fi scan with the Mac's own Wi-Fi card.
 
 ## Privacy and safety
 
 - Everything runs locally. The app talks only to devices on your LAN, to 1.1.1.1 / 8.8.8.8 for the internet monitor, and to the IEEE website when you update the manufacturer list, and to the GitHub API (api.github.com) about twice a day to check for a new version, if that is turned on.
+- The nearby Wi-Fi scan uses only the Mac's own Wi-Fi card and does not contact the router. Location access, if you grant it, is used only so macOS shows network names.
 - The router password is stored in the macOS Keychain; only the router's salted hash is sent to the router.
 - Every action that changes the router (Wi-Fi, fixed IP, port forwarding, UPnP, DMZ, QoS, restart, SMS) asks for confirmation first and explains what will happen.
 - The MCP server is off by default. When on, it accepts connections only from this Mac (127.0.0.1) with a random token, rejects requests from web pages (Host / Origin check), and has no tool that changes the router. Data you ask an AI assistant about is sent to that assistant's provider.
@@ -125,9 +132,11 @@ This project is not affiliated with Xiaomi or Deutsche Telekom.
 | `SignalVario.swift` | Signal finder with audio feedback |
 | `MCPServer.swift` | MCP server (HTTP on 127.0.0.1), tools, stdio bridge (`--mcp`) |
 | `Extras.swift` | Menu bar icon, new-device notifications, open at login, update checker |
+| `WifiAnalyzer.swift` | Nearby Wi-Fi scan, channel interference scoring and advice |
+| `Mesh.swift` | Xiaomi Mesh node status |
 | `Localization.swift`, `Strings_en.swift` | Language switch and English strings |
 
-Source strings are Hungarian and serve as translation keys. `tr("…")` returns the English text from `Strings_en.swift` when the app runs in English.
+Source strings are Hungarian and serve as translation keys. `tr("…")` returns the English text from `Strings_en.swift` when the app runs in English. In English texts `{s}` marks a plural ending that is dropped after the number 1 (`"%@ device{s}"`).
 
 ---
 
@@ -138,7 +147,7 @@ A NetRadar egy macOS-alkalmazás az otthoni hálózat áttekintéséhez. Felder�
 - fix IP, porttovábbítás, UPnP, DMZ, QoS
 - SMS és adatkeret
 
-Van benne netfigyelő és egy hangjelzéses helykereső is az 5G router elhelyezéséhez. A menüsorban ikon mutatja a jelerősséget és a sebességet, értesít, ha új eszköz csatlakozik, indulhat bejelentkezéskor, és szól, ha új verzió jelent meg (ehhez naponta kétszer a GitHubot kérdezi; kikapcsolható).
+Van benne netfigyelő és egy hangjelzéses helykereső is az 5G router elhelyezéséhez. A **szomszédos WiFi-k** nézet a Mac WiFi kártyájával körülnéz, megmutatja, melyik csatorna mennyire zsúfolt, és jobb csatornát javasol a routernek (a váltás a WiFi szerkesztőben, megerősítéssel történik). A WiFi kártyán a Xiaomi Mesh node-ok állapota és a Mac kábeles sebessége (100 Mbit/s / 1 Gbit/s) is látszik. A menüsorban ikon mutatja a jelerősséget és a sebességet, értesít, ha új eszköz csatlakozik, indulhat bejelentkezéskor, és szól, ha új verzió jelent meg (ehhez naponta kétszer a GitHubot kérdezi; kikapcsolható).
 
 Beépített MCP szervere is van (Beállítások › MCP szerver), amivel a Claude vagy más AI-asszisztens olvashatja a NetRadar adatait. Csak olvasni tud, routert nem módosít, jelszót nem lát, SMS-t csak külön engedéllyel; csak erről a Macről, tokennel érhető el.
 
