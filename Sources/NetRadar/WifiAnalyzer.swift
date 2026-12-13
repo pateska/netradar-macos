@@ -41,6 +41,8 @@ enum WifiMath {
     static func dbm(_ mw: Double) -> Double { 10 * log10(max(mw, 1e-12)) }
 
     static func isDFS(_ ch: Int) -> Bool { (52...144).contains(ch) }
+    /// Az időjárási radarok sávja (5600–5650 MHz): itt 10 perces csatornafigyelés (CAC) kötelező.
+    static func isWeatherRadar(_ ch: Int) -> Bool { (120...128).contains(ch) }
 
     /// Az 5 GHz-es blokk 20 MHz-es csatornái, amit egy adott elsődleges csatorna és szélesség lefed.
     static func subchannels(_ ch: Int, width: Int) -> [Int] {
@@ -344,6 +346,7 @@ struct WifiAnalyzerSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(analyzer.advice) { a in bandCard(a) }
+                    ChannelEventsView()
                     if !analyzer.neighbors.isEmpty { neighborList }
                     Text(tr("A keresés a Mac helyéről történik: a router mellett más lehet a kép. A váltás után a WiFi eszközök pár másodpercre lecsatlakoznak."))
                         .font(.system(size: 10.5)).foregroundStyle(Theme.dim)
@@ -422,7 +425,14 @@ struct WifiAnalyzerSheet: View {
 
     private func reason(_ a: BandAdvice, _ best: ChannelScore) -> String {
         var t = tr("\(WifiMath.levelText(best.level).capitalized) (\(Int(best.level.rounded())) dBm) a mostani \(Int((a.currentScore?.level ?? 0).rounded())) dBm helyett.")
-        if best.dfs { t += " " + tr("DFS csatorna: ha a router radart érzékel, magától átvált, és egy percig szünetelhet.") }
+        if best.dfs {
+            let block = WifiMath.subchannels(best.channel, width: a.width)
+            if block.contains(where: WifiMath.isWeatherRadar) {
+                t += " " + tr("DFS csatorna az időjárási radar sávjában (120–128): a váltás után akár 10 percig nincs 5 GHz-es WiFi, és ha a router radart érzékel, magától átvált.")
+            } else {
+                t += " " + tr("DFS csatorna: a váltás után kb. 1 percig nincs 5 GHz-es WiFi, és ha a router radart érzékel, magától átvált.")
+            }
+        }
         if a.band == .ghz24 && best.channel >= 12 {
             t += " " + tr("Néhány (főleg amerikai) eszköz nem látja a 12–13-as csatornát: ha valami nem csatlakozik vissza, válts vissza.")
         }

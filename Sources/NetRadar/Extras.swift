@@ -10,15 +10,17 @@ enum AppSettings {
     static let menuBarSpeedKey = "menuBarShowsSpeed"
     static let notifyNewKey = "notifyNewDevices"
     static let updateCheckKey = "checkForUpdates"
+    static let notifyChannelKey = "notifyChannelChange"
 
     static func register() {
         UserDefaults.standard.register(defaults: [
-            menuBarKey: true, menuBarSpeedKey: true, notifyNewKey: true, updateCheckKey: true,
+            menuBarKey: true, menuBarSpeedKey: true, notifyNewKey: true, updateCheckKey: true, notifyChannelKey: true,
         ])
     }
 
     static var menuBarEnabled: Bool { UserDefaults.standard.bool(forKey: menuBarKey) }
     static var notifyNewDevices: Bool { UserDefaults.standard.bool(forKey: notifyNewKey) }
+    static var notifyChannelChange: Bool { UserDefaults.standard.bool(forKey: notifyChannelKey) }
 }
 
 // MARK: - Értesítések
@@ -330,6 +332,7 @@ struct ExtraSettings: View {
     @AppStorage(AppSettings.menuBarKey) private var menuBar = true
     @AppStorage(AppSettings.menuBarSpeedKey) private var menuBarSpeed = true
     @AppStorage(AppSettings.notifyNewKey) private var notifyNew = true
+    @AppStorage(AppSettings.notifyChannelKey) private var notifyChannel = true
     @AppStorage(AppSettings.updateCheckKey) private var checkUpdates = true
     @State private var loginItem = LoginItem.isEnabled
     @State private var loginMessage: String?
@@ -342,6 +345,8 @@ struct ExtraSettings: View {
             }
             Toggle(tr("Értesítés új eszközről"), isOn: $notifyNew)
                 .onChange(of: notifyNew) { _, on in if on { Notifier.shared.requestPermission() } }
+            Toggle(tr("Értesítés, ha a router magától csatornát vált (pl. radar)"), isOn: $notifyChannel)
+                .onChange(of: notifyChannel) { _, on in if on { Notifier.shared.requestPermission() } }
             Toggle(tr("Indítás bejelentkezéskor"), isOn: Binding(get: { loginItem }, set: setLogin))
             if let m = loginMessage {
                 Text(m).font(.system(size: 11)).foregroundStyle(Theme.dim)

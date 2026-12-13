@@ -292,7 +292,7 @@ struct MCPTools {
             tool("get_mobile_signal", "5G / 4G signal",
                  "Mobile connection of the 5G router: link type, operator, RSRP/RSRQ/SINR, bands, cell IDs, carrier aggregation and every raw field the router reports."),
             tool("get_wifi", "Wi-Fi networks",
-                 "The router's Wi-Fi networks (SSID, band, channel, width, encryption, Wi-Fi 6, hidden, enabled) and how many devices use each, plus LAN port link states and Xiaomi Mesh nodes. Passwords are never included."),
+                 "The router's Wi-Fi networks (SSID, band, channel, width, encryption, Wi-Fi 6, hidden, enabled) and how many devices use each, plus LAN port link states, Xiaomi Mesh nodes and channel changes the router made on its own (e.g. radar on DFS channels). Passwords are never included."),
             tool("scan_wifi_neighbors", "Neighbour Wi-Fi and channel advice",
                  "Scans nearby Wi-Fi networks with this Mac's Wi-Fi card (takes a few seconds, changes nothing) and returns them with channel, width and signal, plus a per-band channel recommendation for the router based on interference. The scan is done from the Mac's location."),
             tool("get_router", "Router configuration",
@@ -492,7 +492,12 @@ struct MCPTools {
             Self.clean(["name": $0.name, "ip": $0.ip, "mac": $0.mac, "hardware": $0.hardware, "location": $0.locale,
                         "backhaul": $0.backhaul, "devices_online": $0.clients])
         }
+        let changes: [[String: Any]] = ChannelWatch.shared.events.prefix(30).map {
+            ["time": Self.iso($0.date), "band": $0.band, "from_channel": $0.from, "to_channel": $0.to, "likely_radar_dfs": $0.likelyRadar]
+        }
         return ["networks": nets, "lan_ports": ports, "mesh_nodes": mesh,
+                "channel_changes": ["events": changes, "watching_since": Self.isoOpt(ChannelWatch.shared.since) as Any,
+                                    "note": "Channel changes the router made on its own (not from NetRadar). likely_radar_dfs = it left a DFS channel, most likely because it detected radar."],
                 "note": "max_speed is what the router port supports, not the negotiated speed of the plugged-in device."]
     }
 

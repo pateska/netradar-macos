@@ -32,6 +32,7 @@ The UI is available in **English** and **Hungarian** (*magyar*).
 - 5G / 4G signal (RSRP, RSRQ, SINR, bands, carrier aggregation)
 - Wi-Fi settings with QR codes, and editing with a confirmation step
 - **Nearby Wi-Fi and channel advice**: scans the networks around you with the Mac's Wi-Fi card, shows how crowded each channel is and suggests a better channel per band; one click opens the Wi-Fi editor with it
+- **Channel change alerts**: a notification and a 90-day log when the router changes channel on its own, for example after detecting radar on a DFS channel
 - Xiaomi Mesh status: mesh nodes on the Wi-Fi card and the topology, with backhaul and device count
 - LAN port status with the port's maximum speed
 - Fixed IPs (DHCP reservations), port forwarding, UPnP, DMZ, QoS
@@ -134,6 +135,7 @@ This project is not affiliated with Xiaomi or Deutsche Telekom.
 | `Extras.swift` | Menu bar icon, new-device notifications, open at login, update checker |
 | `WifiAnalyzer.swift` | Nearby Wi-Fi scan, channel interference scoring and advice |
 | `Mesh.swift` | Xiaomi Mesh node status |
+| `ChannelWatch.swift` | Router channel change (radar / DFS) log and alerts |
 | `Localization.swift`, `Strings_en.swift` | Language switch and English strings |
 
 Source strings are Hungarian and serve as translation keys. `tr("…")` returns the English text from `Strings_en.swift` when the app runs in English. In English texts `{s}` marks a plural ending that is dropped after the number 1 (`"%@ device{s}"`).
@@ -147,7 +149,7 @@ A NetRadar egy macOS-alkalmazás az otthoni hálózat áttekintéséhez. Felder�
 - fix IP, porttovábbítás, UPnP, DMZ, QoS
 - SMS és adatkeret
 
-Van benne netfigyelő és egy hangjelzéses helykereső is az 5G router elhelyezéséhez. A **szomszédos WiFi-k** nézet a Mac WiFi kártyájával körülnéz, megmutatja, melyik csatorna mennyire zsúfolt, és jobb csatornát javasol a routernek (a váltás a WiFi szerkesztőben, megerősítéssel történik). A WiFi kártyán a Xiaomi Mesh node-ok állapota és a Mac kábeles sebessége (100 Mbit/s / 1 Gbit/s) is látszik. A menüsorban ikon mutatja a jelerősséget és a sebességet, értesít, ha új eszköz csatlakozik, indulhat bejelentkezéskor, és szól, ha új verzió jelent meg (ehhez naponta kétszer a GitHubot kérdezi; kikapcsolható).
+Van benne netfigyelő és egy hangjelzéses helykereső is az 5G router elhelyezéséhez. A **szomszédos WiFi-k** nézet a Mac WiFi kártyájával körülnéz, megmutatja, melyik csatorna mennyire zsúfolt, és jobb csatornát javasol a routernek (a váltás a WiFi szerkesztőben, megerősítéssel történik). Értesít, ha a router magától csatornát vált (DFS csatornán ez többnyire radar miatt történik), és 90 napig naplózza ezeket. A WiFi kártyán a Xiaomi Mesh node-ok állapota és a Mac kábeles sebessége (100 Mbit/s / 1 Gbit/s) is látszik. A menüsorban ikon mutatja a jelerősséget és a sebességet, értesít, ha új eszköz csatlakozik, indulhat bejelentkezéskor, és szól, ha új verzió jelent meg (ehhez naponta kétszer a GitHubot kérdezi; kikapcsolható).
 
 Beépített MCP szervere is van (Beállítások › MCP szerver), amivel a Claude vagy más AI-asszisztens olvashatja a NetRadar adatait. Csak olvasni tud, routert nem módosít, jelszót nem lát, SMS-t csak külön engedéllyel; csak erről a Macről, tokennel érhető el.
 

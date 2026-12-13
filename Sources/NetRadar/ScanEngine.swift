@@ -413,7 +413,7 @@ extension ScanEngine {
             let detail = await router.tryGet("xqnetwork/wifi_detail_all")
             let parsed = WifiNetwork.parse(diag: diag, detail: detail)
             if let b = detail?["bsd"] { wifiBSD = JSONValue.double(b).map(Int.init) ?? 0 }
-            if !parsed.isEmpty { wifi = parsed }
+            if !parsed.isEmpty { wifi = parsed; ChannelWatch.shared.observe(parsed) }
             if let lan = await router.tryGet("xqnetwork/lan_info"), let links = lan["linkList"] as? [Any] {
                 lanPorts = links.map { JSONValue.double($0) == 1 }
             }
@@ -525,6 +525,7 @@ extension ScanEngine {
               var w5 = current.first(where: { $0.connection == .ghz5 }) else {
             throw XiaomiRouter.RouterError.rejected(tr("Nem sikerült beolvasni a jelenlegi WiFi beállításokat."))
         }
+        ChannelWatch.shared.expectChange([w24.ifname, w5.ifname])
         if changed.connection == .ghz24 { w24 = changed } else if changed.connection == .ghz5 { w5 = changed }
         else { throw XiaomiRouter.RouterError.rejected(tr("Ezt a hálózatot nem lehet innen módosítani.")) }
 

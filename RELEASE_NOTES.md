@@ -1,12 +1,9 @@
 ## What's new
 
-- **Nearby Wi-Fi and channel advice**: NetRadar scans the networks around you with the Mac's Wi-Fi card, shows how crowded each channel is, and suggests a better channel for each band of your router. One click opens the Wi-Fi editor with the suggested channel (you still confirm before anything is saved). Location access lets macOS show the network names; it works without it too.
-- **Mesh status**: Xiaomi Mesh nodes appear on the Wi-Fi card and on the topology, with backhaul and device count (read-only).
-- **Wired link speed**: this Mac's Ethernet speed (100 Mbit/s, 1 Gbit/s, …) on the Wi-Fi card and in the device details, with a warning for a slow link; LAN port tooltips show the router port's maximum speed.
-- MCP: new `scan_wifi_neighbors` tool; `get_wifi` now includes LAN ports with max speed and mesh nodes; `get_overview` includes this Mac's link speed.
-- English texts: correct singular/plural ("1 device", "13 devices").
+- **Channel change alerts**: NetRadar notices when the router changes a Wi-Fi channel on its own, and notifies you. When it leaves a DFS channel it is marked as a likely **radar** event. The history (90 days) is in the nearby Wi-Fi window and in the MCP `get_wifi` tool. Changes you make in NetRadar are not reported. Can be turned off in Settings.
+- **Accurate DFS advice**: the channel suggestion now says how long 5 GHz Wi-Fi is off after switching: about 1 minute on DFS channels, up to 10 minutes when the channel block includes the weather radar band (channels 120–128).
 
-**Újdonságok:** szomszédos WiFi-k és csatornaajánlás (egy kattintással a WiFi szerkesztőbe, megerősítéssel); mesh állapot a WiFi kártyán és a topológián; a Mac kábeles sebessége (100 Mbit/s / 1 Gbit/s) figyelmeztetéssel, ha lassú; új MCP eszköz: `scan_wifi_neighbors`.
+**Újdonságok:** értesítés és napló, ha a router magától csatornát vált (DFS csatornáról valószínűleg radar miatt), a szomszédos WiFi ablakban és MCP-n is; a DFS javaslat pontosan kiírja a várakozást (kb. 1 perc, az időjárási radar sávjában akár 10 perc).
 
 ## Install
 
